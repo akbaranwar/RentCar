@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - RentCar{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    {% if current_user.is_admin() %}
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Total Kendaraan</div>
+                <div class="fs-3 fw-bold text-navy">{{ stats.total_vehicles }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-car-front"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Tersedia</div>
+                <div class="fs-3 fw-bold text-success">{{ stats.available_vehicles }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-check-circle"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Sedang Disewa</div>
+                <div class="fs-3 fw-bold text-warning">{{ stats.rented_vehicles }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-key"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Total Pelanggan</div>
+                <div class="fs-3 fw-bold text-navy">{{ stats.total_customers }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-people"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Total Transaksi</div>
+                <div class="fs-3 fw-bold text-navy">{{ stats.total_rentals }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-receipt"></i></span>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Mobil Tersedia</div>
+                <div class="fs-3 fw-bold text-success">{{ stats.available_vehicles }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-car-front"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Total Sewa Saya</div>
+                <div class="fs-3 fw-bold text-navy">{{ stats.my_rentals }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-journal-text"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Penyewaan Aktif</div>
+                <div class="fs-3 fw-bold text-warning">{{ stats.my_active_rentals }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-hourglass-split"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="rc-card rc-stat-card p-3 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted">Sewa Selesai</div>
+                <div class="fs-3 fw-bold text-navy">{{ stats.my_completed_rentals }}</div>
+            </div>
+            <span class="rc-stat-icon"><i class="bi bi-check2-square"></i></span>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="rc-card p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="h6 fw-bold text-navy mb-0">
+                {% if current_user.is_admin() %}Ringkasan Transaksi Terbaru{% else %}Riwayat Penyewaan Terbaru Saya{% endif %}
+            </h2>
+            <p class="small text-muted mb-0">
+                {% if current_user.is_admin() %}
+                    Menampilkan 5 transaksi terakhir di seluruh sistem ({{ stats.pending_rentals }} menunggu konfirmasi).
+                {% else %}
+                    Menampilkan 5 pengajuan penyewaan terakhir untuk akun <strong>{{ current_user.username }}</strong>.
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if current_user.is_admin() %}
+                <a href="{{ url_for('main.rental_manage') }}" class="btn btn-sm btn-outline-secondary">Kelola Permintaan</a>
+            {% else %}
+                <a href="{{ url_for('main.vehicle_list') }}" class="btn btn-sm btn-navy">
+                    <i class="bi bi-car-front me-1"></i> Sewa Mobil
+                </a>
+            {% endif %}
+            <a href="{{ url_for('main.rental_history') }}" class="btn btn-sm btn-outline-primary">Semua Riwayat</a>
+        </div>
+    </div>
+
+    {% if recent_rentals %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kode Transaksi</th>
+                    {% if current_user.is_admin() %}<th>Pemesan</th>{% endif %}
+                    <th>Kendaraan</th>
+                    <th>Tanggal Sewa</th>
+                    <th>Total Biaya</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rental in recent_rentals %}
+                <tr>
+                    <td class="fw-semibold">{{ rental.transaction_code }}</td>
+                    {% if current_user.is_admin() %}
+                    <td>{{ rental.user.full_name }}</td>
+                    {% endif %}
+                    <td>
+                        <div class="fw-semibold">{{ rental.vehicle.brand }} {{ rental.vehicle.model }}</div>
+                        <div class="small text-muted">{{ rental.vehicle.vehicle_code }} &bull; {{ rental.vehicle.license_plate }}</div>
+                    </td>
+                    <td class="small">
+                        {{ rental.start_date.strftime('%d %b %Y') }} &ndash; {{ rental.end_date.strftime('%d %b %Y') }}
+                        <div class="text-muted">{{ rental.duration_days }} hari</div>
+                    </td>
+                    <td class="fw-semibold">{{ rental.total_cost|rupiah }}</td>
+                    <td><span class="badge {{ rental.status|rental_badge }}">{{ rental.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('main.rental_detail', rental_id=rental.id) }}" class="btn btn-sm btn-outline-secondary">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted small">
+        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+        Belum ada transaksi penyewaan tercatat.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

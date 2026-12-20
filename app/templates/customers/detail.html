@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Detail Pelanggan - RentCar{% endblock %}
+{% block page_title %}Detail Pelanggan{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="{{ url_for('main.customer_list') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Data Pelanggan
+    </a>
+    <a href="{{ url_for('main.customer_edit', customer_id=customer.id) }}" class="btn btn-sm btn-navy">
+        <i class="bi bi-pencil me-1"></i> Edit Pelanggan
+    </a>
+</div>
+
+<div class="rc-card p-4 mb-4">
+    <h2 class="h5 fw-bold text-navy mb-3">{{ customer.full_name }}</h2>
+    <div class="row g-3 small">
+        <div class="col-md-4">
+            <div class="text-muted">Nomor Identitas (Disamarkan)</div>
+            <div class="fw-semibold font-monospace">{{ customer.masked_identity }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted">Nomor Telepon</div>
+            <div class="fw-semibold">{{ customer.phone }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted">Akun Terhubung</div>
+            <div class="fw-semibold">{{ customer.user.username if customer.user else "-" }}</div>
+        </div>
+        <div class="col-12">
+            <div class="text-muted">Alamat</div>
+            <div class="fw-semibold">{{ customer.address }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="rc-card p-4">
+    <h3 class="h6 fw-bold text-navy mb-3">Riwayat Penyewaan Pelanggan</h3>
+    {% if rentals %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kode Transaksi</th>
+                    <th>Kendaraan</th>
+                    <th>Tanggal Sewa</th>
+                    <th>Total Biaya</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rentals %}
+                <tr>
+                    <td class="fw-semibold">{{ r.transaction_code }}</td>
+                    <td>{{ r.vehicle.brand }} {{ r.vehicle.model }}</td>
+                    <td class="small">{{ r.start_date.strftime('%d %b %Y') }} &ndash; {{ r.end_date.strftime('%d %b %Y') }}</td>
+                    <td>{{ r.total_cost|rupiah }}</td>
+                    <td><span class="badge {{ r.status|rental_badge }}">{{ r.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('main.rental_detail', rental_id=r.id) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="small text-muted mb-0">Pelanggan ini belum memiliki transaksi penyewaan.</p>
+    {% endif %}
+</div>
+{% endblock %}

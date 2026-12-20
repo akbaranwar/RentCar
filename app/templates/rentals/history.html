@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Penyewaan - RentCar{% endblock %}
+{% block page_title %}{% if current_user.is_admin() %}Riwayat Seluruh Penyewaan{% else %}Riwayat Penyewaan Saya{% endif %}{% endblock %}
+
+{% block content %}
+<div class="rc-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('main.rental_history') }}" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">
+                {% if current_user.is_admin() %}Cari Nama Pelanggan / Kode Transaksi{% else %}Cari Kode Transaksi{% endif %}
+            </label>
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm"
+                   placeholder="{% if current_user.is_admin() %}Contoh: TRX-... atau Budi{% else %}Contoh: TRX-...{% endif %}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Semua Status</option>
+                {% for st in allowed_statuses %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small text-muted mb-1">Dari Tanggal</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small text-muted mb-1">Sampai Tanggal</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-sm btn-navy">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if rentals %}
+<div class="rc-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kode Transaksi</th>
+                    {% if current_user.is_admin() %}<th>Pemesan</th>{% endif %}
+                    <th>Kendaraan</th>
+                    <th>Periode Sewa</th>
+                    <th>Total Biaya</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rentals %}
+                <tr>
+                    <td class="fw-semibold">{{ r.transaction_code }}</td>
+                    {% if current_user.is_admin() %}
+                    <td>{{ r.user.full_name }}</td>
+                    {% endif %}
+                    <td>
+                        <div>{{ r.vehicle.brand }} {{ r.vehicle.model }}</div>
+                        <div class="small text-muted">{{ r.vehicle.vehicle_code }} &bull; {{ r.vehicle.license_plate }}</div>
+                    </td>
+                    <td class="small">
+                        {{ r.start_date.strftime('%d %b %Y') }} &ndash; {{ r.end_date.strftime('%d %b %Y') }}
+                        <div class="text-muted">{{ r.duration_days }} hari</div>
+                    </td>
+                    <td class="fw-semibold">{{ r.total_cost|rupiah }}</td>
+                    <td><span class="badge {{ r.status|rental_badge }}">{{ r.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('main.rental_detail', rental_id=r.id) }}" class="btn btn-sm btn-outline-secondary">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="rc-card p-5 text-center text-muted">
+    <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+    Tidak ada riwayat penyewaan yang sesuai filter.
+</div>
+{% endif %}
+{% endblock %}

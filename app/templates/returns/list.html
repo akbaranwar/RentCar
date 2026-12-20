@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Pengembalian Kendaraan - RentCar{% endblock %}
+{% block page_title %}Pengembalian Kendaraan{% endblock %}
+
+{% block content %}
+<div class="alert alert-info small d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-info-circle-fill fs-5"></i>
+    <div>
+        <strong>Kebijakan Denda Keterlambatan (Terkonfigurasi):</strong> {{ fee_rule_desc }} untuk setiap hari keterlambatan melewati tanggal selesai sewa.
+    </div>
+</div>
+
+<div class="rc-card p-4 mb-4">
+    <h2 class="h6 fw-bold text-navy mb-3">Kendaraan Sedang Disewa</h2>
+    {% if ongoing_rentals %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Transaksi</th>
+                    <th>Pemesan</th>
+                    <th>Kendaraan</th>
+                    <th>Jadwal Selesai</th>
+                    <th>Proses Pengembalian</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in ongoing_rentals %}
+                <tr>
+                    <td class="fw-semibold">
+                        <a href="{{ url_for('main.rental_detail', rental_id=r.id) }}" class="text-decoration-none">
+                            {{ r.transaction_code }}
+                        </a>
+                    </td>
+                    <td>{{ r.user.full_name }}</td>
+                    <td>
+                        <div>{{ r.vehicle.brand }} {{ r.vehicle.model }}</div>
+                        <div class="small text-muted">{{ r.vehicle.vehicle_code }} &bull; {{ r.vehicle.license_plate }}</div>
+                    </td>
+                    <td class="small">
+                        {{ r.end_date.strftime('%d %b %Y') }}
+                        {% if today > r.end_date %}
+                            <div class="text-danger fw-semibold">Terlambat {{ (today - r.end_date).days }} hari</div>
+                        {% else %}
+                            <div class="text-success">Dalam masa sewa</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('main.return_process', rental_id=r.id) }}" class="row g-2 align-items-center">
+                            {{ return_form.hidden_tag() }}
+                            <div class="col-sm-4">
+                                <input type="date" name="return_date" value="{{ today.isoformat() }}" required class="form-control form-control-sm">
+                            </div>
+                            <div class="col-sm-5">
+                                <input type="text" name="condition_notes" placeholder="Catatan kondisi..." class="form-control form-control-sm">
+                            </div>
+                            <div class="col-sm-3 d-grid">
+                                <button type="submit" class="btn btn-sm btn-navy">Selesaikan</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted small">
+        <i class="bi bi-check-circle fs-3 d-block mb-2"></i>
+        Tidak ada kendaraan yang sedang disewa saat ini.
+    </div>
+    {% endif %}
+</div>
+
+<div class="rc-card p-4">
+    <h2 class="h6 fw-bold text-navy mb-3">Riwayat Pengembalian Terbaru</h2>
+    {% if recent_returns %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kode Transaksi</th>
+                    <th>Kendaraan</th>
+                    <th>Tgl Selesai Seharusnya</th>
+                    <th>Tgl Kembali</th>
+                    <th>Keterlambatan</th>
+                    <th>Denda</th>
+                    <th>Diproses Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ret in recent_returns %}
+                <tr>
+                    <td class="fw-semibold">
+                        <a href="{{ url_for('main.rental_detail', rental_id=ret.rental.id) }}" class="text-decoration-none">
+                            {{ ret.rental.transaction_code }}
+                        </a>
+                    </td>
+                    <td>{{ ret.rental.vehicle.brand }} {{ ret.rental.vehicle.model }}</td>
+                    <td class="small">{{ ret.rental.end_date.strftime('%d %b %Y') }}</td>
+                    <td class="small">{{ ret.return_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        {% if ret.late_days > 0 %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Terlambat {{ ret.late_days }} hari</span>
+                        {% else %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Tepat waktu</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ ret.late_fee_total|rupiah }}</td>
+                    <td class="small text-muted">{{ ret.processed_by.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="small text-muted mb-0">Belum ada pengembalian kendaraan yang tercatat.</p>
+    {% endif %}
+</div>
+{% endblock %}

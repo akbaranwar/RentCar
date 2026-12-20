@@ -1,0 +1,23 @@
+# Abaikan environment, rahasia, database lokal, virtual environment, dan cache
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+logs/*.log
+app/static/uploads/*
+.git/
+.gitignore
+.vscode/
+.idea/
+tests/

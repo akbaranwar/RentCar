@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin - RentCar{% endblock %}
+{% block page_title %}Panel Administrasi{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="rc-card rc-stat-card p-3">
+            <div class="small text-muted">Menunggu Konfirmasi</div>
+            <div class="fs-3 fw-bold text-warning">{{ pending_count }}</div>
+            <a href="{{ url_for('main.rental_manage', status='Menunggu konfirmasi') }}" class="small text-decoration-none">Tinjau permintaan &rarr;</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rc-card rc-stat-card p-3">
+            <div class="small text-muted">Sedang Disewa</div>
+            <div class="fs-3 fw-bold text-navy">{{ ongoing_count }}</div>
+            <a href="{{ url_for('main.return_list') }}" class="small text-decoration-none">Proses pengembalian &rarr;</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rc-card rc-stat-card p-3">
+            <div class="small text-muted">Dalam Perawatan</div>
+            <div class="fs-3 fw-bold text-secondary">{{ maintenance_count }}</div>
+            <a href="{{ url_for('main.vehicle_list', status='Perawatan') }}" class="small text-decoration-none">Lihat armada &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<div class="rc-card p-4">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <i class="bi bi-shield-check fs-4 text-navy"></i>
+        <h2 class="h5 fw-bold text-navy mb-0">Area Khusus Administrator</h2>
+    </div>
+    <p class="text-muted mb-3">
+        Seluruh rute manajemen armada, data pelanggan, persetujuan sewa, dan pengembalian dilindungi oleh decorator
+        <code>@admin_required</code> di backend. Pengguna non-admin otomatis ditolak dengan status HTTP 403.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('main.vehicle_create') }}" class="btn btn-navy btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Kendaraan
+        </a>
+        <a href="{{ url_for('main.customer_create') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i> Tambah Pelanggan
+        </a>
+        <a href="{{ url_for('main.rental_history') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-file-earmark-text me-1"></i> Laporan Riwayat
+        </a>
+        <a href="{{ url_for('main.admin_security') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-shield-check me-1"></i> Security Assessment &amp; Zero Trust
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Detail Transaksi {{ rental.transaction_code }} - RentCar{% endblock %}
+{% block page_title %}Detail Transaksi Penyewaan{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('main.rental_history') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="rc-card p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                <div>
+                    <div class="small text-muted">Kode Transaksi</div>
+                    <h2 class="h4 fw-bold text-navy mb-0">{{ rental.transaction_code }}</h2>
+                </div>
+                <span class="badge fs-6 {{ rental.status|rental_badge }}">{{ rental.status }}</span>
+            </div>
+
+            <div class="row g-3 small mb-4">
+                <div class="col-sm-6">
+                    <div class="text-muted">Pemesan</div>
+                    <div class="fw-semibold">{{ rental.user.full_name }} ({{ rental.user.username }})</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted">Kendaraan</div>
+                    <div class="fw-semibold">
+                        <a href="{{ url_for('main.vehicle_detail', vehicle_id=rental.vehicle.id) }}" class="text-decoration-none">
+                            {{ rental.vehicle.brand }} {{ rental.vehicle.model }} ({{ rental.vehicle.vehicle_code }})
+                        </a>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted">Tanggal Mulai</div>
+                    <div class="fw-semibold">{{ rental.start_date.strftime('%d %B %Y') }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted">Tanggal Selesai</div>
+                    <div class="fw-semibold">{{ rental.end_date.strftime('%d %B %Y') }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted">Durasi Sewa</div>
+                    <div class="fw-semibold">{{ rental.duration_days }} hari</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted">Tarif Sewa per Hari (Saat Pemesanan)</div>
+                    <div class="fw-semibold">{{ rental.daily_rate_snapshot|rupiah }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted">Total Biaya Sewa</div>
+                    <div class="fs-5 fw-bold text-navy">{{ rental.total_cost|rupiah }}</div>
+                </div>
+                <div class="col-12">
+                    <div class="text-muted">Catatan</div>
+                    <div>{{ rental.notes or "-" }}</div>
+                </div>
+            </div>
+
+            {% if rental.vehicle_return %}
+            <div class="p-3 rounded border bg-light">
+                <h3 class="h6 fw-bold text-navy mb-2">
+                    <i class="bi bi-arrow-return-left me-1"></i> Informasi Pengembalian Kendaraan
+                </h3>
+                <div class="row g-2 small">
+                    <div class="col-sm-4">
+                        <div class="text-muted">Tanggal Dikembalikan</div>
+                        <div class="fw-semibold">{{ rental.vehicle_return.return_date.strftime('%d %B %Y') }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Keterlambatan</div>
+                        <div class="fw-semibold {% if rental.vehicle_return.late_days > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {% if rental.vehicle_return.late_days > 0 %}
+                                Terlambat {{ rental.vehicle_return.late_days }} hari
+                            {% else %}
+                                Tepat waktu (0 hari)
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Total Denda Keterlambatan</div>
+                        <div class="fw-bold">{{ rental.vehicle_return.late_fee_total|rupiah }}</div>
+                    </div>
+                    {% if rental.vehicle_return.condition_notes %}
+                    <div class="col-12">
+                        <div class="text-muted">Catatan Kondisi</div>
+                        <div>{{ rental.vehicle_return.condition_notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="rc-card p-4">
+            <h3 class="h6 fw-bold text-navy mb-3">Tindakan</h3>
+
+            {% if current_user.is_admin() and rental.status in ['Menunggu konfirmasi', 'Disetujui'] %}
+            <form method="POST" action="{{ url_for('main.rental_update_status', rental_id=rental.id) }}" class="mb-3">
+                {{ status_form.hidden_tag() }}
+                <label class="form-label small fw-semibold">Ubah Status Penyewaan</label>
+                <select name="status" class="form-select form-select-sm mb-2">
+                    {% if rental.status == 'Menunggu konfirmasi' %}
+                    <option value="Disetujui">Disetujui</option>
+                    <option value="Sedang disewa">Sedang disewa</option>
+                    <option value="Ditolak">Ditolak</option>
+                    <option value="Dibatalkan">Dibatalkan</option>
+                    {% elif rental.status == 'Disetujui' %}
+                    <option value="Sedang disewa">Sedang disewa</option>
+                    <option value="Dibatalkan">Dibatalkan</option>
+                    {% endif %}
+                </select>
+                <button type="submit" class="btn btn-navy btn-sm w-100">Simpan Perubahan Status</button>
+            </form>
+            {% elif current_user.is_admin() and rental.status == 'Sedang disewa' %}
+            <a href="{{ url_for('main.return_list') }}" class="btn btn-navy btn-sm w-100 mb-2">
+                <i class="bi bi-arrow-return-left me-1"></i> Proses Pengembalian
+            </a>
+            {% endif %}
+
+            {% if rental.status == 'Menunggu konfirmasi' and (rental.user_id == current_user.id or current_user.is_admin()) %}
+            <form method="POST" action="{{ url_for('main.rental_cancel', rental_id=rental.id) }}"
+                  onsubmit="return confirm('Batalkan pengajuan penyewaan {{ rental.transaction_code }}?');">
+                {{ action_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                    <i class="bi bi-x-circle me-1"></i> Batalkan Pengajuan
+                </button>
+            </form>
+            {% elif not (current_user.is_admin() and rental.status in ['Disetujui', 'Sedang disewa']) %}
+            <p class="small text-muted mb-0">Tidak ada tindakan lanjutan untuk status transaksi saat ini.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

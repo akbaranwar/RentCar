@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Kendaraan{% else %}Tambah Kendaraan{% endif %} - RentCar{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit Kendaraan{% else %}Tambah Kendaraan{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('main.vehicle_list') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Kembali
+    </a>
+</div>
+
+<div class="rc-card p-4" style="max-width: 780px;">
+    <form method="POST" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">
+                {{ form.vehicle_code.label(class="form-label small fw-semibold") }}
+                {{ form.vehicle_code(class="form-control" + (" is-invalid" if form.vehicle_code.errors else ""), placeholder="Contoh: RC-005") }}
+                {% for err in form.vehicle_code.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                {{ form.license_plate.label(class="form-label small fw-semibold") }}
+                {{ form.license_plate(class="form-control" + (" is-invalid" if form.license_plate.errors else ""), placeholder="Contoh: B 5120 RCE") }}
+                {% for err in form.license_plate.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                {{ form.brand.label(class="form-label small fw-semibold") }}
+                {{ form.brand(class="form-control" + (" is-invalid" if form.brand.errors else ""), placeholder="Contoh: Toyota") }}
+                {% for err in form.brand.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                {{ form.model.label(class="form-label small fw-semibold") }}
+                {{ form.model(class="form-control" + (" is-invalid" if form.model.errors else ""), placeholder="Contoh: Veloz") }}
+                {% for err in form.model.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.year.label(class="form-label small fw-semibold") }}
+                {{ form.year(class="form-control" + (" is-invalid" if form.year.errors else ""), placeholder="2024") }}
+                {% for err in form.year.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.color.label(class="form-label small fw-semibold") }}
+                {{ form.color(class="form-control" + (" is-invalid" if form.color.errors else ""), placeholder="Putih") }}
+                {% for err in form.color.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.status.label(class="form-label small fw-semibold") }}
+                {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+                {% for err in form.status.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                {{ form.daily_rate.label(class="form-label small fw-semibold") }}
+                {{ form.daily_rate(class="form-control" + (" is-invalid" if form.daily_rate.errors else ""), placeholder="350000") }}
+                {% for err in form.daily_rate.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                {{ form.photo.label(class="form-label small fw-semibold") }}
+                {{ form.photo(class="form-control" + (" is-invalid" if form.photo.errors else "")) }}
+                {% for err in form.photo.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+                <div class="form-text">Format: JPG, JPEG, PNG, WEBP (maks. 2 MB).</div>
+            </div>
+            <div class="col-12">
+                {{ form.description.label(class="form-label small fw-semibold") }}
+                {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="3") }}
+                {% for err in form.description.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-navy">
+                <i class="bi bi-save me-1"></i> Simpan Data
+            </button>
+            <a href="{{ url_for('main.vehicle_list') }}" class="btn btn-outline-secondary">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

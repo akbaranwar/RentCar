@@ -1,0 +1,236 @@
+/* RentCar Design System - Navy Blue, White, and Cool Gray */
+
+:root {
+    --rc-navy-900: #0b1d3a;
+    --rc-navy-800: #122b52;
+    --rc-navy-700: #1b3b6f;
+    --rc-navy-100: #e8eef7;
+    --rc-bg-page: #f4f6f9;
+    --rc-border: #dce2ec;
+    --rc-text-main: #1e293b;
+    --rc-text-muted: #64748b;
+    --rc-sidebar-width: 260px;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--rc-bg-page);
+    color: var(--rc-text-main);
+    min-height: 100vh;
+}
+
+.rc-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.rc-sidebar {
+    width: var(--rc-sidebar-width);
+    background-color: var(--rc-navy-900);
+    color: #ffffff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease-in-out;
+}
+
+.rc-brand {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.rc-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background-color: var(--rc-navy-700);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.rc-brand-title {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+}
+
+.rc-brand-subtitle {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.rc-nav-section {
+    padding: 1rem 0.85rem 0.35rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 600;
+}
+
+.rc-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    margin: 0.15rem 0.65rem;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.rc-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+
+.rc-nav-link.active {
+    background-color: var(--rc-navy-700);
+    color: #ffffff;
+}
+
+.rc-nav-link.disabled {
+    color: rgba(255, 255, 255, 0.38);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Main Content */
+.rc-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.rc-topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--rc-border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.rc-content {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.rc-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--rc-border);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.82rem;
+    color: var(--rc-text-muted);
+}
+
+/* Cards & Tables */
+.rc-card {
+    background-color: #ffffff;
+    border: 1px solid var(--rc-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(11, 29, 58, 0.04);
+}
+
+.rc-stat-card {
+    border-left: 4px solid var(--rc-navy-700);
+}
+
+.rc-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background-color: var(--rc-navy-100);
+    color: var(--rc-navy-800);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.btn-navy {
+    background-color: var(--rc-navy-800);
+    border-color: var(--rc-navy-800);
+    color: #ffffff;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--rc-navy-900);
+    border-color: var(--rc-navy-900);
+    color: #ffffff;
+}
+
+.text-navy {
+    color: var(--rc-navy-800);
+}
+
+.badge-role-admin {
+    background-color: var(--rc-navy-800);
+    color: #ffffff;
+}
+
+.badge-role-user {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+/* Auth Page */
+.rc-auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, var(--rc-navy-900) 0%, var(--rc-navy-700) 48%, var(--rc-bg-page) 48%);
+    padding: 1.5rem;
+}
+
+.rc-auth-card {
+    width: 100%;
+    max-width: 430px;
+    background-color: #ffffff;
+    border: 1px solid var(--rc-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(11, 29, 58, 0.12);
+}
+
+/* Mobile Responsive Sidebar */
+@media (max-width: 991.98px) {
+    .rc-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1045;
+        transform: translateX(-100%);
+    }
+
+    .rc-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .rc-sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(11, 29, 58, 0.45);
+        z-index: 1040;
+    }
+
+    .rc-sidebar-backdrop.show {
+        display: block;
+    }
+}

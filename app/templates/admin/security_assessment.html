@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Security Assessment &amp; Zero Trust - RentCar{% endblock %}
+{% block page_title %}Security Assessment &amp; Zero Trust Analysis{% endblock %}
+
+{% block content %}
+<div class="rc-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-navy mb-1">Security Audit Matrix</h2>
+            <p class="small text-muted mb-0">
+                Pemetaan risiko keamanan aplikasi web &amp; container beserta dampak, tingkat risiko, mitigasi, dan status implementasinya.
+            </p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+            Hardening Aplikasi Aktif
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle mb-0 small">
+            <thead class="table-light text-uppercase text-muted">
+                <tr>
+                    <th style="min-width: 190px;">Risiko Keamanan</th>
+                    <th style="min-width: 210px;">Dampak</th>
+                    <th style="width: 110px;">Tingkat Risiko</th>
+                    <th style="min-width: 280px;">Pengendalian / Mitigasi</th>
+                    <th style="min-width: 165px;">Status Implementasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in audit_matrix %}
+                <tr>
+                    <td class="fw-semibold text-navy">{{ item.risk }}</td>
+                    <td>{{ item.impact }}</td>
+                    <td>
+                        {% if item.severity == 'Kritis' %}
+                            <span class="badge bg-danger">{{ item.severity }}</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{{ item.severity }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.mitigation }}</td>
+                    <td>
+                        {% if 'Direncanakan' in item.status %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ item.status }}</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">{{ item.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="rc-card p-4">
+    <h2 class="h5 fw-bold text-navy mb-1">Zero Trust Mini Analysis</h2>
+    <p class="small text-muted mb-3">
+        Penerapan prinsip <em>"Never Trust, Always Verify"</em> pada arsitektur RentCar berdasarkan 5 pilar utama:
+    </p>
+
+    <div class="row g-3">
+        {% for zt in zero_trust_pillars %}
+        <div class="col-md-6">
+            <div class="p-3 rounded border bg-light h-100">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi bi-shield-fill-check text-navy"></i>
+                    <h3 class="h6 fw-bold text-navy mb-0">{{ zt.pillar }}</h3>
+                </div>
+                <div class="small fw-semibold text-secondary mb-2">{{ zt.summary }}</div>
+                <p class="small text-muted mb-0">{{ zt.implementation }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

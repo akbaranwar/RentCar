@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - {{ title }} | RentCar{% endblock %}
+
+{% block content %}
+<div class="rc-card p-5 text-center mx-auto" style="max-width: 540px;">
+    <div class="display-5 fw-bold text-navy mb-2">{{ code }}</div>
+    <h1 class="h4 fw-semibold mb-2">{{ title }}</h1>
+    <p class="text-muted mb-4">{{ message }}</p>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-navy">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<div class="rc-auth-wrapper">
+    <div class="rc-auth-card p-5 text-center">
+        <div class="display-5 fw-bold text-navy mb-2">{{ code }}</div>
+        <h1 class="h4 fw-semibold mb-2">{{ title }}</h1>
+        <p class="text-muted mb-4">{{ message }}</p>
+        <a href="{{ url_for('main.login') }}" class="btn btn-navy">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Kembali ke Halaman Login
+        </a>
+    </div>
+</div>
+{% endblock %}

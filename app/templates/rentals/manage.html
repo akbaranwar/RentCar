@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Permintaan Penyewaan - RentCar{% endblock %}
+{% block page_title %}Manajemen Permintaan Penyewaan{% endblock %}
+
+{% block content %}
+<div class="rc-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('main.rental_manage') }}" class="row g-2 align-items-center">
+        <div class="col-sm-6 col-md-4">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Semua Status</option>
+                {% for st in allowed_statuses %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-navy">Filter</button>
+            <a href="{{ url_for('main.rental_manage') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if rentals %}
+<div class="rc-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kode</th>
+                    <th>Pemesan</th>
+                    <th>Kendaraan</th>
+                    <th>Periode Sewa</th>
+                    <th>Total Biaya</th>
+                    <th>Status</th>
+                    <th>Kelola Status</th>
+                    <th class="text-end">Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rentals %}
+                <tr>
+                    <td class="fw-semibold">{{ r.transaction_code }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ r.user.full_name }}</div>
+                        <div class="small text-muted">@{{ r.user.username }}</div>
+                    </td>
+                    <td>
+                        <div>{{ r.vehicle.brand }} {{ r.vehicle.model }}</div>
+                        <div class="small text-muted">{{ r.vehicle.vehicle_code }}</div>
+                    </td>
+                    <td class="small">
+                        {{ r.start_date.strftime('%d %b %Y') }} &ndash; {{ r.end_date.strftime('%d %b %Y') }}
+                        <div class="text-muted">{{ r.duration_days }} hari</div>
+                    </td>
+                    <td class="fw-semibold">{{ r.total_cost|rupiah }}</td>
+                    <td><span class="badge {{ r.status|rental_badge }}">{{ r.status }}</span></td>
+                    <td>
+                        {% if r.status in ['Menunggu konfirmasi', 'Disetujui'] %}
+                        <form method="POST" action="{{ url_for('main.rental_update_status', rental_id=r.id) }}" class="d-flex gap-1">
+                            {{ status_form.hidden_tag() }}
+                            <select name="status" class="form-select form-select-sm" style="min-width: 155px;">
+                                {% if r.status == 'Menunggu konfirmasi' %}
+                                <option value="Disetujui">Disetujui</option>
+                                <option value="Sedang disewa">Sedang disewa</option>
+                                <option value="Ditolak">Ditolak</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                                {% elif r.status == 'Disetujui' %}
+                                <option value="Sedang disewa">Sedang disewa</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                                {% endif %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-navy">Terapkan</button>
+                        </form>
+                        {% elif r.status == 'Sedang disewa' %}
+                        <a href="{{ url_for('main.return_list') }}" class="btn btn-sm btn-outline-primary">
+                            Proses Pengembalian
+                        </a>
+                        {% else %}
+                        <span class="small text-muted">Final</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('main.rental_detail', rental_id=r.id) }}" class="btn btn-sm btn-outline-secondary">
+                            Detail
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="rc-card p-5 text-center text-muted">
+    <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+    Belum ada transaksi penyewaan untuk filter ini.
+</div>
+{% endif %}
+{% endblock %}
